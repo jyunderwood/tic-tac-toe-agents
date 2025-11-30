@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic‑Tac‑Toe</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f0f0f0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: #fff;
+      border: 2px solid #444;
+      font-size: 64px;
+      text-align: center;
+      line-height: 96px; /* slightly smaller than height for visual centering */
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cell:hover {
+      background: #eaeaea;
+    }
+
+    #status {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic‑Tac‑Toe</h1>
+  <div id="board"></div>
+  <div id="status">Your turn (X)</div>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const HUMAN = 'X';
+    const BOT = 'O';
+    let board = Array(9).fill(null);
+    let gameOver = false;
+
+    // Initialize cells
+    function initBoard() {
+      boardEl.innerHTML = '';
+      board.forEach((_, i) => {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.dataset.idx = i;
+        cell.addEventListener('click', onHumanMove);
+        boardEl.appendChild(cell);
+      });
+    }
+
+    function onHumanMove(e) {
+      if (gameOver) return;
+      const idx = e.target.dataset.idx;
+      if (board[idx]) return; // already filled
+      makeMove(idx, HUMAN);
+      if (!checkGameEnd(HUMAN)) {
+        // Bot's turn after short delay
+        setTimeout(() => {
+          botMove();
+        }, 300);
+      }
+    }
+
+    function makeMove(idx, player) {
+      board[idx] = player;
+      const cell = boardEl.children[idx];
+      cell.textContent = player;
+      cell.style.cursor = 'default';
+    }
+
+    function botMove() {
+      if (gameOver) return;
+      const emptyIndices = board
+        .map((v, i) => (v === null ? i : null))
+        .filter(v => v !== null);
+      if (emptyIndices.length === 0) return;
+      // Simple AI: pick first empty cell (deterministic)
+      const idx = emptyIndices[0];
+      makeMove(idx, BOT);
+      checkGameEnd(BOT);
+    }
+
+    const WIN_COMBINATIONS = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
+    ];
+
+    function checkWinner(player) {
+      return WIN_COMBINATIONS.some(combo =>
+        combo.every(idx => board[idx] === player)
+      );
+    }
+
+    function checkGameEnd(lastPlayer) {
+      if (checkWinner(lastPlayer)) {
+        statusEl.textContent = `${lastPlayer} wins!`;
+        gameOver = true;
+        return true;
+      }
+      if (board.every(cell => cell !== null)) {
+        statusEl.textContent = "It's a draw.";
+        gameOver = true;
+        return true;
+      }
+      statusEl.textContent = lastPlayer === HUMAN ? "Bot's turn (O)" : "Your turn (X)";
+      return false;
+    }
+
+    // Restart on board click after game over
+    boardEl.addEventListener('click', () => {
+      if (gameOver) {
+        resetGame();
+      }
+    });
+
+    function resetGame() {
+      board = Array(9).fill(null);
+      gameOver = false;
+      statusEl.textContent = 'Your turn (X)';
+      initBoard();
+    }
+
+    // Start the game
+    initBoard();
+  </script>
+</body>
+</html>
+
